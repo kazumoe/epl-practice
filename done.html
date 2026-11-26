@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>練習完了｜れんしゅうチケット</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <h1>練習完了（申込み完了の画面）</h1>
+  <p id="from">受付中の公演ページを開いてから、ここまで</p>
+  <p class="big" id="total"></p>
+  <p id="hold"></p>
+  <div class="note" id="ref"></div>
+  <h2>ステップごとの時間</h2>
+  <table class="sum" id="steps"></table>
+  <h2>これまでの記録（この端末・新しい順に10回）</h2>
+  <table class="sum" id="hist"></table>
+  <button id="again" class="Button -primary">同じ設定でもう一度</button>
+  <a class="Button" href="index.html">設定を変える</a>
+</main>
+<script>
+// 発売後に公演ページを開いたときから数える。先にログインしておいた（発売後に公演ページを開いていない）ときは、発売の時刻から
+const flow = EP.get('flowStart', 0);
+const start = flow || EP.cfg().startAt || 0;
+if (!flow) document.getElementById('from').textContent = '発売の時刻から、ここまで（先にログインしておいたとき）';
+EP.mark('完了');
+const all = EP.get('marks', []);
+const end = all[all.length - 1].t;
+document.getElementById('total').textContent = start ? `${((end - start) / 1000).toFixed(1)} 秒` : '—';
+const tb = document.getElementById('steps');
+let prev = 0;
+for (const m of all) {
+  const tr = document.createElement('tr');
+  const since = !start ? '' : m.t < start ? '発売前' : `＋${((m.t - start) / 1000).toFixed(1)}秒`;
+  const gap = prev ? `（${((m.t - prev) / 1000).toFixed(1)}秒）` : '';
+  tr.innerHTML = `<td></td><td style="white-space:nowrap">${since}<br><small>${gap}</small></td>`;
+  tr.firstChild.textContent = m.name;
+  tb.appendChild(tr);
+  prev = m.t;
+}
+// 発売から席を確保するまで（本物で大事なのはここ）
+const c = EP.cfg();
+const holdM = all.filter((m) => /席を確保/.test(m.name)).pop();
+const fromStart = holdM && c.startAt ? (holdM.t - c.startAt) / 1000 : null;
+document.getElementById('hold').innerHTML = fromStart != null ? `<b>発売から席を確保するまで：${fromStart.toFixed(1)} 秒</b>` : '';
+const flash = c.stock === 'flash';
+document.getElementById('ref').innerHTML = '本物の記録（11/23〜24・iPhone）：<br>・先にログインして待ち、発売の瞬間に「申込み」→ 確保まで <b>6.0〜8.2秒</b><br>・ふつうの流れ（申込み画面 → ログイン → 確保）<b>14秒前後</b>（申込み画面を開いてから）'
+  + (flash ? `<br>・この練習の瞬殺：発売から <b>${c.soldAfterSec}秒</b> で売り切れ${fromStart != null ? (fromStart <= c.soldAfterSec ? ' → <b>間に合った</b>' : ' → 売り切れのあと（戻り席）で取れた') : ''}` : '');
+// これまでの記録
+const kind = `${c.show === 'fes' ? 'フェス' : 'バンド'}・${{ plenty: 'たっぷり', only1: '各1枚', soldout: '完売→戻る', failFirst: '最初だけ取れない', flash: '瞬殺' }[c.stock] || c.stock}${c.preAccess ? '・先にログイン可' : ''}`;
+const hist = EP.get('history', []);
+hist.unshift({ at: Date.now(), kind, total: start ? (end - start) / 1000 : null, hold: fromStart });
+EP.set('history', hist.slice(0, 10));
+const ht = document.getElementById('hist');
+ht.innerHTML = '<tr><td>日時</td><td>練習の形</td><td>発売→確保</td></tr>' + hist.slice(0, 10).map((h) => {
+  const d = new Date(h.at);
+  return `<tr><td>${d.getMonth() + 1}/${d.getDate()} ${EP.pad(d.getHours())}:${EP.pad(d.getMinutes())}</td><td>${h.kind}</td><td>${h.hold != null ? h.hold.toFixed(1) + '秒' : '—'}</td></tr>`;
+}).join('');
+document.getElementById('again').addEventListener('click', () => {
+  const cfg = EP.cfg();
+  cfg.startAt = Date.now() + cfg.delaySec * 1000;
+  EP.set('cfg', cfg);
+  EP.reset();
+  EP.initStock();
+  location.href = 'detail.html';
+});
+</script>
+</body>
+</html>

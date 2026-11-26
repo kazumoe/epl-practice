@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="eg-practice" content="1">
+<title>練習公演「サンプルバンド」のチケット情報｜れんしゅうチケット</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <input type="hidden" name="kgCd" value="999990">
+  <h1 id="ttl"></h1>
+  <p class="filler" id="notes"></p>
+  <p class="filler">【年齢制限】未就学児入場不可。【お問い合わせ】練習用サイトのため、お問い合わせ先はありません。</p>
+  <p class="filler">受付前の画面は、発売の時刻を過ぎても自動では変わりません（本物と同じく、再読み込みすると変わります）。</p>
+  <div id="tickets"></div>
+  <p class="filler">受付は全て終了しました（終了した受付のみ）。今後の受付がある場合はこのページにてお知らせいたします。（練習用の文面です）</p>
+  <p><a href="index.html">練習の設定へ ▶</a></p>
+</main>
+<script>
+EP.fixKg();
+(() => {
+  const c = EP.cfg();
+  const on = EP.launched();
+  const fes = EP.isFes();
+  // 混雑のお知らせ（発売後に公演ページを開いたとき、設定の確率で）
+  if (on && EP.chance(c.busyRate)) { EP.mark('混雑のお知らせ'); location.replace('busy.html'); return; }
+  if (on) EP.flowStart();
+  document.getElementById('ttl').textContent = fes ? 'サンプルフェス 2099 -Special Night-（練習）' : 'サンプルバンド LIVE TOUR（練習）';
+  document.title = (fes ? '練習公演「サンプルフェス」' : '練習公演「サンプルバンド」') + 'のチケット情報｜れんしゅうチケット';
+  document.getElementById('notes').textContent = fes
+    ? `【注意事項】受取は電子チケット「スマチケ」${c.receive === 'smart' ? 'のみ' : 'ほか'}。1回のお申込みで${c.maxCount}枚まで・申込回数は1回まで。注釈付き一般指定席は、ステージ・出演者・映像の一部が見えない、見えにくいお席です。`
+    : `【注意事項】1回のお申込みで${c.maxCount}枚まで。ここは本番と同じように、受付の欄が下の方にあるのでスクロールの練習用に長めにしています。`;
+  const startTxt = c.startAt ? EP.fmtStart(c.startAt) : '（練習の設定で「練習を始める」を押してください）';
+  const canGo = on || c.preAccess;
+  const sec = (title, period, status, cls, btnId, hidden) => `
+    <section class="block-ticket${cls}">
+      <h3 class="block-ticket__title">${title}</h3>
+      <p class="block-ticket__time">受付期間:${period}</p>
+      <ul class="ticket-status"><li class="ticket-status__item${/終了/.test(status) ? ' ticket-status__item--end' : ' ticket-status__item--accepting'}">${status}</li></ul>
+      ${btnId ? `<footer class="block-ticket__footer"${hidden ? ' style="display:none"' : ''}><button type="button" class="button" id="${btnId}">次へ</button></footer>` : ''}
+    </section>`;
+  // 本物と同じく、回（article）の中に受付（section.block-ticket）が並ぶ。受付終了の欄にもボタンは隠れて残っている
+  let html = '';
+  if (!fes) {
+    html = sec('先着★一般発売', `${startTxt}～2099/11/30(月)23:59`, on ? '受付中' : '受付前', '', canGo ? 'goBtn' : '')
+      + sec('抽選オフィシャル先行', '2099/10/1(木)12:00～2099/10/10(土)23:59', '受付終了', ' -end', 'endBtn', true);
+  } else if (c.form === 'new') {
+    // 注釈付きの新しい受付ができる形：前の受付は「予定枚数終了」のまま（「次へ」は押せるが中は全部×）
+    html = sec('先着◆注釈付き一般指定席', `${startTxt}～2099/12/19(土)23:59`, on ? '受付中' : '受付前', '', canGo ? 'goNew' : '')
+      + sec('先着★一般発売', '2099/11/10(火)10:00～2099/12/19(土)23:59', '予定枚数終了', '', 'goOld');
+  } else {
+    // 完売の受付に席種が足される形：公演ページの表示は「予定枚数終了」のまま、受付期間も前のまま（発売の時刻はどこにも出ない）
+    html = sec('先着★一般発売', '2099/11/10(火)10:00～2099/12/19(土)23:59', '予定枚数終了', '', 'goOld');
+  }
+  const art = document.createElement('article');
+  art.className = 'block-ticket-article block-ticket-article--20991220';
+  art.innerHTML = `
+    <div class="block-ticket-article__date">${fes ? '2099/12/20(日)' : '2099/12/1(火)'}</div>
+    <div class="block-ticket-article__time">${fes ? '開演：17:30～（開場 16:30～）' : '開演：19:00～（開場 18:00～）'}</div>
+    <div class="block-ticket-article__venue">れんしゅうホール（東京都）</div>${html}`;
+  document.getElementById('tickets').appendChild(art);
+  // 同意の小窓（本物：「次へ」のあとに注意事項の小窓が出て、☑「各種注意事項に同意します」→ 小窓の「次へ」。11/26 の公演で確認）
+  const openModal = (uk) => {
+    if (document.getElementById('epModal')) return;
+    const m = document.createElement('div');
+    m.id = 'epModal'; m.className = 'ep-modal';
+    m.innerHTML = `<div class="ep-modal__box">
+      <div class="modal-notes"><div class="modal-notes__inner"><div class="modal-notes__paragraph">
+        <div class="ep-modal__head">【同行者登録につきまして】（練習用の文面です）</div>
+        <p>本受付では同行者登録が必要です。チケット申込みの途中で【同行者登録】はできません。事前に会員メニューからご登録ください。</p>
+      </div></div></div>
+      <form class="form-default-disabled" onsubmit="return false"><div class="form__cell modal-notes-checkbox"><div class="form-checkbox form-checkbox--small">
+        <input type="checkbox" name="form-number-19-72" id="form-number-19-72" value="1"> <label class="form-checkbox__label" for="form-number-19-72">各種注意事項に同意します</label>
+      </div></div>
+      <div class="buttons"><button id="order-button" class="button button--primary button--block" type="submit" disabled>次へ</button></div></form>
+      <p><a href="#" id="epModalClose">閉じる</a></p></div>`;
+    document.body.appendChild(m);
+    const cb = document.getElementById('form-number-19-72');
+    const ob = document.getElementById('order-button');
+    cb.addEventListener('change', () => { ob.disabled = !cb.checked; });
+    ob.addEventListener('click', () => { if (ob.disabled) return; EP.mark('同意の小窓の「次へ」'); EP.go(`order.html?from=detail&uk=${uk}`); });
+    document.getElementById('epModalClose').addEventListener('click', (e) => { e.preventDefault(); m.remove(); });
+  };
+  const bind = (id, uk) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { EP.mark('公演ページの「次へ」'); if (c.agreeModal) setTimeout(() => openModal(uk), EP.rand(200, 600)); else EP.go(`order.html?from=detail&uk=${uk}`); }); };
+  bind('goBtn', 'main'); bind('goNew', 'new'); bind('goOld', 'old');
+})();
+</script>
+</body>
+</html>

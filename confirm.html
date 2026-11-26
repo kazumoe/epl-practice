@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="eg-practice" content="1">
+<title>申込み</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <!-- 本物の確認画面（GB1104）と同じ部品の名前：changeKiyakuCheck・GB1104_ENTORI・GB1104_TORIKESHI・p.header／p.content -->
+  <form name="mainForm" onsubmit="return false">
+    <input type="hidden" name="uji.id" value="GB1104">
+    <input type="hidden" name="kgCd" value="999990">
+    <div id="fix-text"><span class="text-attention"><span id="m-text"></span></span></div>
+    <div id="instruction-text"><font color="red">【申込みはまだ確定していません】</font><br>申込み内容をよくご確認のうえ、「同意して購入」 にお進みください。<br>変更する場合は「日時・席種の選択に戻る」を押してください。</div>
+    <div class="title-block" id="titleBlock"></div>
+    <div class="mainInfo">
+      <p class="header">席種・料金</p>
+      <p class="content" id="seatLine"></p>
+      <p class="header">料金合計</p>
+      <p class="content" id="total"></p>
+    </div>
+    <div class="payinfo" id="payLine"></div>
+    <p><a href="#" onclick="return toChange()">支払・受取方法を変更する</a></p>
+    <table class="checkbox-area" style="width:100%"><tr><td><label><input name="uji.model.601.value" onchange="changeKiyakuCheck(this);" style="font-size:20px" type="checkbox" value="false"> 内容を確認しました</label></td></tr></table>
+    <div class="btn"><a href="#" onclick="return sChangeURL('GB1104_ENTORI','confirm.html')" id="buyA" style="opacity:.5">同意して購入</a></div>
+    <div class="bt-area"><a href="#" onclick="return sChangeURL('GB1104_TORIKESHI','order.html')">日時・席種の選択に戻る</a></div>
+  </form>
+</main>
+<script>
+EP.fixKg();
+if (EP.guardReload()) throw new Error('画面遷移エラーへ');
+document.getElementById('titleBlock').innerHTML = EP.isFes()
+  ? '<p class="title">サンプルフェス 2099 -Special Night-（練習）</p><p class="date">2099/12/20(日) 16：30開場 17：30開演</p><p class="place">れんしゅうホール</p>'
+  : '<p class="title">サンプルバンド LIVE TOUR（練習）</p><p class="date">2099/12/01(火) 18：00開場 19：00開演</p><p class="place">れんしゅうホール</p>';
+const st0 = EP.state();
+const h = st0.hold;
+const seat = h && EP.seatOf(h.cd);
+if (!h || !seat) { document.getElementById('m-text').textContent = '確保している席がありません（練習の最初からやり直してください）。'; }
+else {
+  document.getElementById('seatLine').innerHTML = `<span>${seat.name}</span> <span class="money">¥${seat.price}</span><span>×</span><span class="quantity">${h.count}枚</span><span>［チケット料金］</span>`;
+  const unit = Number(seat.price.replace(/,/g, ''));
+  document.getElementById('total').textContent = `¥${(unit * h.count + 330 * h.count + 330).toLocaleString()}（消費税込み）`;
+  document.getElementById('payLine').innerHTML = st0.pay ? `<b>今回の支払方法／受取方法</b><br>支払方法：${st0.pay.payName}<br>受取方法：${st0.pay.recName}` : '';
+}
+let agreed = false, busy = false;
+function changeKiyakuCheck(el) { agreed = el.checked; el.value = String(el.checked); document.getElementById('buyA').style.opacity = agreed ? '1' : '.5'; }
+function toChange() { if (busy) return false; busy = true; EP.go('pay.html?change=1'); return false; }
+function sChangeURL(verb) {
+  if (busy) return false;
+  const st = EP.state();
+  if (verb === 'GB1104_ENTORI') {
+    if (!agreed) { document.getElementById('m-text').textContent = '「内容を確認しました」にチェックしてください。'; return false; }
+    busy = true;
+    st.hold = null; EP.save(st);
+    EP.mark('「同意して購入」');
+    EP.go('done.html');
+    return false;
+  }
+  // 日時・席種の選択に戻る：席を手放して、ログイン済みの申込み画面へ（支払・受取は決まったまま）
+  busy = true;
+  if (st.hold) { EP.giveStock(st.hold.cd, st.hold.count); st.hold = null; }
+  st.loggedIn = true; st.payReady = true; st.cntShown = true;
+  EP.save(st);
+  EP.mark('取消（席を手放した）');
+  EP.go('order.html');
+  return false;
+}
+</script>
+</body>
+</html>

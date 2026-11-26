@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="eg-practice" content="1">
+<title>ログイン</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <h1>ログイン</h1>
+  <p class="note">練習用のログイン画面です。<b>本物のIDやパスワードは入れないでください</b>（何を入れても進めます。入力した内容はどこにも送信・保存せず、すぐ消します）。</p>
+  <form id="loginForm" onsubmit="return false" autocomplete="off">
+    <p>ID（練習）<br><input placeholder="何でもよい（例：renshu）" type="text" name="loginId" id="loginId" autocomplete="off"></p>
+    <p>パスワード（練習）<br><input type="password" name="loginPassword" id="loginPassword" autocomplete="off" placeholder="何でもよい"></p>
+    <p class="err" id="err"></p>
+    <button type="submit" id="idPwLogin" class="Button -primary">ログイン</button>
+  </form>
+  <p class="filler">※本番の e+ では、ここでブラウザのパスワード自動入力を使います。練習では1文字ずつでよいので何か入れてください。</p>
+</main>
+<script>
+document.getElementById('loginForm').addEventListener('submit', () => {
+  const f = document.getElementById('loginForm');
+  if (!f.loginId.value || !f.loginPassword.value) { document.getElementById('err').textContent = 'IDとパスワードを入力してください（練習なので何でもよい）。'; return; }
+  f.reset(); // 入力は使わずに捨てる
+  const st = EP.state(); st.loggedIn = true; st.payReady = false; EP.save(st);
+  EP.mark('ログイン');
+  // 本物と同じ：受付開始前にログインすると、ログイン済みの申込み画面に戻る（11/23 11:00 の公演で確認）。受付開始後は支払・受取の画面へ
+  EP.go(EP.launched() ? 'pay.html' : 'order.html');
+});
+</script>
+</body>
+</html>

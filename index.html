@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>先着申込みの練習（e+型・設定）｜れんしゅうチケット</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の先着申込みの練習用サイト（架空。どこにも通信しません）</small></div>
+<main>
+  <h1>練習の設定（e+型）</h1>
+  <p class="note">このサイトは練習用の架空のサイトです。画面の流れ（公演ページ → 申込み → ログイン → 支払・受取 → 受付処理 → 確認）は e+ のスマホの画面にそろえてあります。<br>ログイン画面では<b>本物のIDやパスワードを入れないでください</b>（何を入れても進めます。入力はどこにも送信・保存しません）。</p>
+
+  <h2>かんたん設定</h2>
+  <button type="button" class="Button preset" data-preset="smooth">すんなり型：じゃまなし（タップの速さだけを測る）</button>
+  <button type="button" class="Button preset" data-preset="only1">2枚は取れず1枚なら取れる型：2枚で申し込むと「お席を確保できませんでした」→ 1枚で取り直す</button>
+  <button type="button" class="Button preset" data-preset="soldout">完売→戻る型：発売してすぐは×。40秒ほどで席が戻る（「在庫を読み直す」の練習）</button>
+  <button type="button" class="Button preset" data-preset="pre">先にログイン型：発売前でも申込み画面に入れる。ログインを済ませて「前へ戻る」→ 発売の瞬間に「申込み」</button>
+  <button type="button" class="Button preset" data-preset="busy">混雑型：公演ページで「混雑のお知らせ」がよく出る＋画面の読み込みが遅い</button>
+  <h2>瞬殺の練習（注釈付きを追加で売る公演の想定）</h2>
+  <button type="button" class="Button preset" data-preset="flashAdd">瞬殺・席が足される型：完売の受付に「注釈付き一般指定席」が足される。公演ページは「予定枚数終了」のまま、発売前の申込み画面は全部×（先にログインできない）。発売から15秒で売り切れ→60秒で2枚戻る。2枚まで・スマチケだけ</button>
+  <button type="button" class="Button preset" data-preset="flashNew">瞬殺・新しい受付型：公演ページに「先着◆注釈付き一般指定席」の受付が「受付前」で出て、発売前でも「次へ」が押せる（先にログインの練習）。発売から15秒で売り切れ→60秒で2枚戻る</button>
+  <button type="button" class="Button preset" data-preset="store">店頭発券だけ型：受取にスマチケがない（ファミリーマート・セブン-イレブン店頭発券）。受取を選ぶと支払の名前が店の名前に変わる</button>
+  <p class="filler" id="presetMsg"></p>
+
+  <h2>発売までの時間</h2>
+  <label class="choice">開始ボタンを押してから <input id="delaySec" type="number" min="5" max="900" style="width:5em"> 秒後に発売</label>
+
+  <h2>公演の形</h2>
+  <label class="choice"><input type="radio" name="show" value="band"> サンプルバンド（ふつうの公演）</label>
+  <label class="choice"><input type="radio" name="show" value="fes"> サンプルフェス（アリーナVIP・一般指定席は完売。注釈付き一般指定席を追加で売る。興行コード 999991）</label>
+  <label class="choice"><input type="radio" name="form" value="add"> フェスの受付の出方：完売の受付に席種が足される（公演ページは予定枚数終了のまま）</label>
+  <label class="choice"><input type="radio" name="form" value="new"> フェスの受付の出方：注釈付きの新しい受付ができる</label>
+  <label class="choice"><input type="radio" name="seats" value="two"> 席種2つ（アリーナ立見・スタンド指定席）</label>
+  <label class="choice"><input type="radio" name="seats" value="one"> 席種1つ（ALL STANDING。最初から選ばれている）</label>
+  <label class="choice"><input type="radio" name="layout" value="sp"> スマホの作り：席種を選ぶと画面が読み直されて、枚数の欄が出る</label>
+  <label class="choice"><input type="radio" name="layout" value="pc"> PCの作り：最初から枚数の欄がある</label>
+
+  <h2>在庫</h2>
+  <label class="choice"><input type="radio" name="stock" value="plenty"> たっぷり</label>
+  <label class="choice"><input type="radio" name="stock" value="only1"> 各席1枚だけ（2枚では取れない）</label>
+  <label class="choice"><input type="radio" name="stock" value="soldout"> 完売 → 発売から <input id="restockSec" type="number" min="5" max="1800" style="width:5em"> 秒で1つの席種に2枚戻る</label>
+  <label class="choice"><input type="radio" name="stock" value="failFirst"> 最初の1回だけ「お席を確保できませんでした」</label>
+  <label class="choice"><input type="radio" name="stock" value="flash"> 瞬殺：発売から <input id="soldAfterSec" type="number" min="3" max="600" style="width:4em"> 秒で売り切れ（そのあと上の秒数で2枚戻る）</label>
+  <label class="choice">1回の申込みで選べる枚数 <input id="maxCount" type="number" min="1" max="8" style="width:4em"> 枚まで</label>
+
+  <h2>受取方法</h2>
+  <label class="choice"><input type="radio" name="receive" value="smart"> スマチケだけ</label>
+  <label class="choice"><input type="radio" name="receive" value="store"> ファミリーマート・セブン-イレブン店頭発券だけ（スマチケなし）</label>
+  <label class="choice"><input type="radio" name="receive" value="both"> スマチケと店頭発券の両方</label>
+
+  <h2>本番っぽさ</h2>
+  <label class="choice"><input id="preAccess" type="checkbox"> 発売前でも申込み画面まで行ける（先にログインする練習）</label>
+  <label class="choice">公演ページを開いたとき「混雑のお知らせ」になる確率 <input id="busyRate" type="number" min="0" max="100" style="width:4em"> %</label>
+  <label class="choice">画面を移るときの待ち時間 <input id="loadMin" type="number" min="0" max="10000" style="width:5em"> 〜 <input id="loadMax" type="number" min="0" max="10000" style="width:5em"> ミリ秒</label>
+  <label class="choice">ログイン済みの申込み画面で <input id="idleMin" type="number" min="1" max="60" style="width:4em"> 分を過ぎてから押すと中断（本物は約9分でも大丈夫だった）</label>
+  <label class="choice"><input id="reloadError" type="checkbox"> ログイン後の画面で再読み込み・戻るをすると「画面遷移エラー」（本物と同じ）</label>
+  <label class="choice"><input id="agreeModal" type="checkbox"> 公演ページの「次へ」のあとに同意の小窓が出る（☑ 各種注意事項に同意します → 小窓の「次へ」）</label>
+
+  <button id="start" class="Button -primary">練習を始める</button>
+  <p class="filler">開始すると公演ページが「受付前」で開きます。案内板の帯のカウントダウンが0になったら、自分で再読み込みしてください。</p>
+  <p class="filler">案内板（eplus-guide v0.5.9 以降）は、このサイトでもそのまま動きます（練習公演の興行コードは サンプルバンド 999990・サンプルフェス 999991）。</p>
+</main>
+<script>
+  const c = EP.cfg();
+  const NUMS = ['delaySec', 'restockSec', 'soldAfterSec', 'maxCount', 'busyRate', 'loadMin', 'loadMax', 'idleMin'];
+  NUMS.forEach((k) => { document.getElementById(k).value = c[k]; });
+  document.getElementById('preAccess').checked = !!c.preAccess;
+  document.getElementById('reloadError').checked = !!c.reloadError;
+  document.getElementById('agreeModal').checked = !!c.agreeModal;
+  const radio = (name, v) => { const r = document.querySelector(`input[name=${name}][value=${v}]`); if (r) r.checked = true; };
+  radio('seats', c.seats); radio('layout', c.layout); radio('stock', c.stock); radio('show', c.show); radio('form', c.form); radio('receive', c.receive);
+  const BASE = { agreeModal: false, show: 'band', form: 'add', seats: 'two', layout: 'sp', stock: 'plenty', preAccess: false, busyRate: 0, loadMin: 300, loadMax: 1800, maxCount: 4, receive: 'smart', restockSec: 60, soldAfterSec: 15, delaySec: 30 };
+  const PRESETS = {
+    smooth: { name: 'すんなり型', seats: 'two', layout: 'sp', stock: 'plenty', preAccess: false, busyRate: 0, loadMin: 300, loadMax: 1800 },
+    only1: { name: '2枚は取れず1枚なら取れる型', seats: 'two', layout: 'sp', stock: 'only1', preAccess: false, busyRate: 0, loadMin: 300, loadMax: 1800 },
+    soldout: { name: '完売→戻る型', seats: 'two', layout: 'sp', stock: 'soldout', restockSec: 40, preAccess: false, busyRate: 0, loadMin: 300, loadMax: 1800 },
+    pre: { name: '先にログイン型', seats: 'two', layout: 'sp', stock: 'plenty', preAccess: true, busyRate: 0, loadMin: 300, loadMax: 1800, delaySec: 120 },
+    busy: { name: '混雑型', seats: 'two', layout: 'sp', stock: 'plenty', preAccess: false, busyRate: 40, loadMin: 1000, loadMax: 3500 },
+    flashAdd: { name: '瞬殺・席が足される型', agreeModal: true, show: 'fes', form: 'add', stock: 'flash', soldAfterSec: 15, restockSec: 60, maxCount: 2, receive: 'smart', preAccess: false, delaySec: 60, loadMin: 500, loadMax: 2500 },
+    flashNew: { name: '瞬殺・新しい受付型', agreeModal: true, show: 'fes', form: 'new', stock: 'flash', soldAfterSec: 15, restockSec: 60, maxCount: 2, receive: 'smart', preAccess: true, delaySec: 120, loadMin: 500, loadMax: 2500 },
+    store: { name: '店頭発券だけ型', stock: 'plenty', receive: 'store', maxCount: 4 },
+  };
+  document.querySelectorAll('.preset').forEach((btn) => btn.addEventListener('click', () => {
+    const p = Object.assign({}, BASE, PRESETS[btn.dataset.preset]);
+    ['seats', 'layout', 'stock', 'show', 'form', 'receive'].forEach((k) => radio(k, p[k]));
+    document.getElementById('preAccess').checked = p.preAccess;
+    document.getElementById('agreeModal').checked = !!p.agreeModal;
+    NUMS.filter((k) => k !== 'idleMin').forEach((k) => { if (p[k] != null) document.getElementById(k).value = p[k]; });
+    document.getElementById('presetMsg').textContent = `「${p.name}」の設定を入れました。下の「練習を始める」を押してください。`;
+  }));
+  document.getElementById('start').addEventListener('click', () => {
+    const v = (id) => Number(document.getElementById(id).value) || 0;
+    const r = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+    const cfg = { delaySec: Math.max(5, v('delaySec')), seats: r('seats') || 'two', layout: r('layout') || 'sp', stock: r('stock') || 'plenty',
+      show: r('show') || 'band', form: r('form') || 'add', receive: r('receive') || 'smart',
+      restockSec: Math.max(5, v('restockSec')), soldAfterSec: Math.max(3, v('soldAfterSec')), maxCount: Math.min(8, Math.max(1, v('maxCount'))),
+      preAccess: document.getElementById('preAccess').checked, agreeModal: document.getElementById('agreeModal').checked, reloadError: document.getElementById('reloadError').checked, busyRate: v('busyRate'),
+      loadMin: v('loadMin'), loadMax: Math.max(v('loadMin'), v('loadMax')), idleMin: Math.max(1, v('idleMin')) };
+    cfg.startAt = Date.now() + cfg.delaySec * 1000;
+    EP.set('cfg', cfg);
+    EP.reset();
+    EP.initStock();
+    location.href = 'detail.html';
+  });
+</script>
+</body>
+</html>

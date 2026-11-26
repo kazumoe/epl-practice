@@ -1,0 +1,63 @@
+:root { --bg: #f6f5f2; --fg: #222; --sub: #666; --line: #ddd; --brand: #2b6f5e; --accent: #b0457a; --card: #fff; --warn: #b3261e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 -apple-system, "Hiragino Sans", sans-serif; padding-bottom: 170px; }
+.ph { background: var(--brand); color: #fff; padding: 10px 16px; font-weight: bold; }
+.ph small { display: block; font-weight: normal; opacity: .85; font-size: 12px; }
+main { padding: 16px; max-width: 640px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 8px 0 12px; }
+h2 { font-size: 16px; margin: 20px 0 8px; }
+.note { background: #fff8e1; border: 1px solid #f0d58a; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.filler { color: var(--sub); font-size: 13px; }
+.Button, .button { display: block; width: 100%; text-align: center; padding: 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); font-size: 16px; text-decoration: none; margin: 8px 0; cursor: pointer; }
+.Button.-primary, .button { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: bold; }
+label.choice { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 6px 0; }
+select { font-size: 16px; padding: 8px; width: 100%; }
+input[type=text], input[type=password] { width: 100%; font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.err, .text-attention { color: var(--warn); font-weight: bold; }
+table.sum { width: 100%; border-collapse: collapse; background: var(--card); }
+table.sum td { border: 1px solid var(--line); padding: 8px; font-size: 14px; }
+.big { font-size: 28px; font-weight: bold; color: var(--brand); }
+.preset { text-align: left; font-size: 14px; }
+
+/* 公演ページ（本物と同じ部品の名前：block-ticket-article／block-ticket／ticket-status__item／block-ticket__footer） */
+.block-ticket-article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.block-ticket-article__date { font-size: 20px; font-weight: bold; }
+.block-ticket-article__time, .block-ticket-article__venue { color: var(--sub); }
+.block-ticket { border-left: 4px solid var(--accent); padding: 8px 12px; margin: 12px 0; background: #fcf7fa; }
+.block-ticket__title { font-size: 16px; margin: 0 0 4px; }
+.block-ticket__time { font-size: 13px; color: var(--sub); margin: 0 0 6px; }
+.ticket-status { list-style: none; padding: 0; margin: 4px 0; }
+.ticket-status__item { color: var(--accent); font-weight: bold; }
+.ticket-status__item--end { color: #999; }
+.block-ticket.-end { opacity: .6; }
+
+/* 申込み画面（GB1101） */
+.seat-info table, .cont-block table { width: 100%; border-collapse: collapse; background: var(--card); margin: 8px 0; }
+.seat-info th, .seat-info td, .cont-block th, .cont-block td { border: 1px solid var(--line); padding: 8px; font-size: 14px; }
+.mcp_color_red { color: #c62828; font-weight: bold; } .mcp_color_gray { color: #888; font-weight: bold; }
+.login-bt a, .enter-bt-zumi a, .bt-area a, .btn a { display: block; text-align: center; padding: 14px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: bold; text-decoration: none; margin: 10px 0; }
+.bt-area a { background: #fff; color: var(--fg); border: 1px solid var(--line); font-weight: normal; }
+.payinfo { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+#fix-text { margin: 8px 0; }
+
+/* 支払・受取（GB1112） */
+.rbox { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 8px 0; display: flex; gap: 10px; align-items: flex-start; }
+.rbox input { transform: scale(1.4); margin-top: 6px; }
+.rbox label { flex: 1; }
+.hdr { background: #eee; margin: 20px -16px 8px; padding: 12px 16px; font-weight: bold; }
+
+/* 確認（GB1104） */
+.mainInfo .header { font-weight: bold; margin: 12px 0 2px; }
+.mainInfo .content { margin: 0 0 8px; }
+.checkbox-area td { padding: 12px; background: var(--card); border: 1px solid var(--line); }
+#instruction-text { margin: 8px 0; }
+.processing { text-align: center; padding: 60px 0; font-size: 18px; }
+
+.ep-loading{position:fixed;top:0;left:0;right:0;background:#333;color:#fff;font-size:12px;text-align:center;padding:3px 0;z-index:5;opacity:.85}
+
+.ep-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.ep-modal__box{background:#fff;border-radius:8px;padding:14px;max-width:420px;width:100%;font-size:14px}
+.ep-modal__head{background:#c62828;color:#fff;font-weight:bold;padding:8px;margin-bottom:8px}
+.ep-modal .buttons{margin:10px 0}
+.ep-modal #order-button{width:100%;padding:12px;font-size:16px;background:#1565c0;color:#fff;border:0;border-radius:6px}
+.ep-modal #order-button:disabled{opacity:.45}

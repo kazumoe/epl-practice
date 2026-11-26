@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="eg-practice" content="1">
+<title>申込み</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <input type="hidden" name="kgCd" value="999990">
+  <div id="fix-text"><span class="text-attention"><span id="m-text">申し訳ございません。ご希望の枚数のお席を確保できませんでした。</span></span></div>
+  <p class="filler">他の席種・枚数でお申込みいただくか、しばらくしてから再度お試しください。（練習用の文面です）</p>
+  <div class="bt-area"><a href="detail.html" id="back">戻る</a></div>
+</main>
+<script>
+// 本物と同じく、戻ると公演ページ（入り直しはログインから）
+const st = EP.state(); st.loggedIn = false; st.payReady = false; EP.save(st);
+</script>
+<script>EP.fixKg();</script>
+</body>
+</html>

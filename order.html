@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="eg-practice" content="1">
+<title>申込み</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <!-- 本物の申込み画面（GB1101）と同じ部品の名前：uji.id・kgCd・uji.model.数字（vkouenNichijiSentaku0／vsekisyuSentaku0／vmaisuuSentaku0）・seat-info・select-01〜03・login-bt・enter-bt-zumi -->
+  <form name="mainForm" onsubmit="return false">
+    <input type="hidden" name="uji.id" value="GB1101">
+    <input type="hidden" name="kgCd" value="999990">
+    <input type="hidden" name="uji.model.501" value="practice.ComboBoxUpdater;vkouenNichijiSentaku0">
+    <input type="hidden" name="uji.model.502" value="practice.ComboBoxUpdater;vsekisyuSentaku0">
+    <div id="fix-text"><span class="text-attention"><span id="m-text"></span></span></div>
+    <p class="filler" id="who"></p>
+    <h1 id="ttl"></h1>
+    <p class="filler"><span id="ukName">★一般発売（先着受付）</span>／受付開始日時 <span id="st"></span>／<span id="limit"></span></p>
+    <div class="select-area" id="kouen">
+      <h2>申込み内容選択</h2>
+      <div class="seat-info"><table><tbody id="grid"></tbody></table>
+        <p class="filler"><span class="mcp_color_red">○</span> 空席あり　<span class="mcp_color_red">△</span> 残りわずか　<span class="mcp_color_gray">×</span> 予定枚数終了　－ 扱いなし　※画面表示時点の状況です。</p>
+      </div>
+      <div class="cont-block" id="contBlock">
+        <span id="kouenMsg"></span>
+        <table><tbody>
+          <tr><th>公演日時</th><td><div class="select-01"><select name="uji.model.501.combo" onchange="changeSelect('GB1101_CHANGEKOUEN')"><option selected value="001" id="dateOpt">2099/12/01(火)&nbsp;19:00開演</option></select></div></td></tr>
+          <tr><th>席種</th><td><div class="select-02" id="seatBox"></div></td></tr>
+          <tr><th>枚数</th><td id="cntBox"></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <div id="payInfo"></div>
+    <div class="login-area" id="btnArea"></div>
+    <div class="bt-area"><a href="detail.html">前へ戻る</a></div>
+    <p class="filler">5分以内に次の画面にお進みください。表示された画面を放置したり、時間をかけますと申込みが中断される場合があります。（練習用の文面です）</p>
+  </form>
+</main>
+<script>
+EP.fixKg();
+if (EP.guardReload()) throw new Error('画面遷移エラーへ');
+const c = EP.cfg();
+const s = EP.state();
+const q = new URLSearchParams(location.search);
+// 公演ページの「次へ」から入り直したときは、ログインしていない状態から（本物と同じ）
+if (q.get('from') === 'detail') { s.loggedIn = false; s.payReady = false; s.cart = {}; s.cntShown = false; s.uk = q.get('uk') || 'main'; EP.mark('申込み画面'); }
+const fes = EP.isFes();
+const SEATS = EP.seats(s.uk);
+document.getElementById('ttl').textContent = fes ? 'サンプルフェス 2099 -Special Night-（練習）' : 'サンプルバンド LIVE TOUR（練習）';
+document.getElementById('ukName').textContent = fes && s.uk === 'new' ? '◆注釈付き一般指定席（先着受付）' : '★一般発売（先着受付）';
+document.getElementById('limit').textContent = `１回のお申込みで${c.maxCount}枚まで指定できます。` + (fes ? '申込回数制限 1回。' : '');
+const DATE_TXT = fes ? ['2099/12/20(日)', '17：30開演', '17:30開演'] : ['2099/12/01(火)', '19：00開演', '19:00開演'];
+document.getElementById('dateOpt').innerHTML = `${DATE_TXT[0]}&nbsp;${DATE_TXT[2]}`;
+// 席種が1つの公演は、最初から選ばれていて枚数の欄もある（本物のつきみ・Gum-9 と同じ）
+if (SEATS.length === 1) { s.cart.cd = SEATS[0].cd; s.cntShown = true; }
+const msg = q.get('msg') || '';
+document.getElementById('m-text').textContent = msg;
+// 席が足される形の受付は、受付開始日時も前のまま（本物の Spotify と同じ）
+document.getElementById('st').textContent = fes && s.uk !== 'new' ? '2099/11/10(火) 10:00' : c.startAt ? EP.fmtStart(c.startAt) : '';
+document.getElementById('who').textContent = s.loggedIn ? '練習 太郎 様 ログイン中' : '';
+// 在庫表（○△×）
+const grid = document.getElementById('grid');
+grid.innerHTML = `<tr><th><span class="event-day">公演日時</span></th>${SEATS.map((x) => `<th><span class="event-seat">${x.name}</span></th>`).join('')}<th><span class="event-note">備考</span></th></tr>` +
+  `<tr><th rowspan="1"><div class="ticketDate"><span class="calendar-default">${DATE_TXT[0]} <span> ${DATE_TXT[1]}</span></span></div></th>` +
+  SEATS.map((x) => { const m = EP.mark3(EP.stockOf(x.cd)); return `<td align="center"><span class="${m === '×' ? 'mcp_color_gray' : 'mcp_color_red'}">${m}</span></td>`; }).join('') +
+  '<td rowspan="1">　</td></tr>';
+// 席種の欄（スマホの作りでは、選ぶと画面が読み直される）
+const seatOnchange = c.layout === 'sp' && SEATS.length > 1 ? ` onchange="changeSelect('GB1101_CHANGESEKISYU')"` : '';
+document.getElementById('seatBox').innerHTML = `<select name="uji.model.502.combo"${seatOnchange}>${SEATS.length > 1 ? '<option value="">選択して下さい</option>' : ''}` +
+  SEATS.map((x) => `<option value="${x.cd}"${s.cart.cd === x.cd ? ' selected' : ''}>&nbsp;${x.name}&nbsp;¥${x.price}&nbsp;</option>`).join('') + '</select>';
+// 枚数の欄（スマホの作りでは、席種を選んで読み直したあとだけ出る）
+const showCnt = c.layout === 'pc' || s.cntShown;
+if (showCnt) {
+  document.getElementById('cntBox').innerHTML = '<input type="hidden" name="uji.model.503" value="practice.ComboBoxUpdater;vmaisuuSentaku0">' +
+    '<div class="select-03"><select name="uji.model.503.combo"><option value="002/0">　-----</option>' +
+    Array.from({ length: Number(c.maxCount) || 4 }, (_, i) => i + 1).map((n) => `<option value="002/${n}"${s.cart.count === n ? ' selected' : ''}>&nbsp;${n}枚</option>`).join('') + '</select></div>';
+}
+// ログイン済みで、支払・受取が決まっているとき（一度席を押さえて取消したあと）
+if (s.loggedIn && s.payReady && s.pay) {
+  document.getElementById('payInfo').innerHTML = `<div class="payinfo"><b>今回の支払方法／受取方法</b><br>支払方法：${s.pay.payName}<br>受取方法：${s.pay.recName}</div>`;
+}
+// 申し込める席がひとつもない（全部×）ときは、本物と同じく席種・枚数の欄もボタンも出ない
+const anyLive = SEATS.some((x) => EP.stockOf(x.cd) > 0);
+if (!anyLive) {
+  document.getElementById('contBlock').innerHTML = '<p class="filler">ただいま、お申込みいただける席種はありません。（練習用の文面です）</p>';
+}
+document.getElementById('btnArea').innerHTML = !anyLive ? '' : s.loggedIn
+  ? `<span class="enter-bt-zumi" id="enter-bt-zumi"><a href="#" onclick="return sChangeURL('GB1101_MOUSHIKOMI','order.html')">申込み</a></span>`
+  : `<div class="login"><span class="filler">会員の方はこちらから</span><span class="login-bt" id="login-bt"><a href="#" onclick="return sChangeURL('GB1101_LOGIN','order.html')">ログイン画面へ</a></span></div>`;
+s.orderAt = Date.now();
+EP.save(s);
+
+let canSubmit = true;
+const seatSel = () => document.querySelector('select[name="uji.model.502.combo"]');
+const cntSel = () => document.querySelector('select[name="uji.model.503.combo"]');
+// 送信のあいだは選択肢を押せなくする（本物の beforeSubmit と同じ）
+function beforeSubmit() { canSubmit = false; document.querySelectorAll('select option').forEach((o) => { if (!o.selected) o.disabled = true; }); }
+function err(m) { const st = EP.state(); EP.save(st); beforeSubmit(); EP.go('order.html?msg=' + encodeURIComponent(m)); return false; }
+function changeSelect(verb) {
+  if (!canSubmit) return false;
+  const st = EP.state();
+  st.cart = { cd: seatSel().value, count: null };
+  st.cntShown = !!seatSel().value;
+  EP.save(st);
+  if (verb === 'GB1101_CHANGESEKISYU') EP.mark('席種を選んだ（読み直し）');
+  beforeSubmit();
+  EP.go('order.html?r=' + Date.now());
+  return false;
+}
+function sChangeURL(verb) {
+  if (!canSubmit) return false;
+  const st = EP.state();
+  const cd = seatSel().value;
+  const cnt = cntSel() ? cntSel().value : '';
+  // 本物と同じく、エラーは画面を読み直してお知らせ（スマホの作りでは、枚数の欄は消える）
+  if (!cd) { st.cntShown = false; EP.save(st); return err('[席種]は必須です。選択してください。'); }
+  if (!cnt || /\/0$/.test(cnt)) { if (c.layout === 'sp' && SEATS.length > 1) st.cntShown = false; st.cart = { cd, count: null }; EP.save(st); return err('[枚数]は必須です。選択してください。'); }
+  st.cart = { cd, count: Number(cnt.split('/').pop()) };
+  EP.save(st);
+  if (verb === 'GB1101_LOGIN') {
+    EP.mark(`「ログイン画面へ」（${st.cart.count}枚）`);
+    beforeSubmit();
+    EP.go('autoform.html');
+    return false;
+  }
+  // ログイン済みの「申込み」
+  if (!EP.launched()) return err('[受付開始前のため]申込みできません。'); // 本物（11/23 11:00 の公演）と同じ文言
+  if (Date.now() - st.orderAt > c.idleMin * 60000) { st.loggedIn = false; EP.save(st); beforeSubmit(); EP.mark('放置で中断'); EP.go('timeout.html'); return false; }
+  EP.mark(`ログイン済みの「申込み」（${st.cart.count}枚）`);
+  beforeSubmit();
+  EP.go(st.payReady && st.pay ? 'processing.html' : 'pay.html');
+  return false;
+}
+</script>
+</body>
+</html>

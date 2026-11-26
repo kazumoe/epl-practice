@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="eg-practice" content="1">
+<title>変更</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>e+型の練習用サイト（架空）</small></div>
+<main>
+  <!-- 本物の支払・受取の画面（GB1112）と同じ部品の名前：vuketoriHohoSentaku／vsiharaiHohoSentaku・getToken('GB1112_HENKOU')・clearToken('GB1112_TORIKESI') -->
+  <form name="mainForm" onsubmit="return false">
+    <input type="hidden" name="uji.id" value="GB1112">
+    <input type="hidden" name="kgCd" value="999990">
+    <div id="fix-text"><span class="text-attention"><span id="m-text"></span></span></div>
+    <p class="filler">練習 太郎 様 ログイン中</p>
+    <h1>支払方法／受取方法の設定</h1>
+    <p class="filler" id="sel"></p>
+    <div class="hdr">受取方法</div>
+    <p class="filler">この受付では受取方法が限定されています。以下からご選択ください。</p>
+    <div id="recBox"></div>
+    <div class="hdr">支払方法</div>
+    <div class="rbox"><input id="i8" type="radio" name="vsiharaiHohoSentaku" value="3"><label for="i8"><span id="cpnmdf" style="display: inline;">コンビニ／ＡＴＭ</span><span id="cpnmfm" style="display:none">ファミリーマート</span><span id="cpnmse" style="display:none">セブン-イレブン</span>[振込手数料¥330/件]<p class="filler">【ファミリーマート】【セブン-イレブン】【ローソン・ミニストップ・デイリーヤマザキ】【ペイジー対応ＡＴＭ】（練習用の文面です）</p></label></div>
+    <div class="rbox"><input id="i9" type="radio" name="vsiharaiHohoSentaku" value="1"><label for="i9">クレジットカード[決済手数料¥0]<p class="filler">練習ではカードの入力はありません</p></label></div>
+    <div class="btn"><a onclick="getToken('GB1112_HENKOU')" href="#" id="nextA">次へ</a></div>
+    <div class="bt-area"><a onclick="clearToken('GB1112_TORIKESI')" href="#">前へ戻る</a></div>
+  </form>
+</main>
+<script>
+EP.fixKg();
+if (EP.guardReload()) throw new Error('画面遷移エラーへ');
+// 受取方法（設定しだい）。本物：スマチケだけ／ファミリーマート・セブン-イレブン店頭発券だけ（11/24 優里）／両方
+(() => {
+  const c = EP.cfg();
+  const R = {
+    smart: [['i12', '7', 'スマチケ[システム利用料¥330/枚]']],
+    store: [['i14', '2', 'ファミリーマート[システム利用料¥220/枚]<br>※店頭発券手数料¥165/枚を別途お支払いください。'], ['i2', '1', 'セブン-イレブン[システム利用料¥220/枚]<br>※店頭発券手数料¥165/枚を別途お支払いください。']],
+  };
+  R.both = R.smart.concat(R.store);
+  document.getElementById('recBox').innerHTML = (R[c.receive] || R.smart)
+    .map(([id, v, t]) => `<div class="rbox"><input id="${id}" type="radio" name="vuketoriHohoSentaku" value="${v}" onclick="recChanged()"><label for="${id}">${t}</label></div>`).join('');
+})();
+// 本物と同じく、受取をファミリーマート・セブン-イレブンにすると、支払「コンビニ／ＡＴＭ」の名前がその店の名前に変わる
+function recChanged() {
+  const r = document.querySelector('input[name=vuketoriHohoSentaku]:checked');
+  const id = r ? r.id : '';
+  document.getElementById('cpnmdf').style.display = id === 'i14' || id === 'i2' ? 'none' : 'inline';
+  document.getElementById('cpnmfm').style.display = id === 'i14' ? 'inline' : 'none';
+  document.getElementById('cpnmse').style.display = id === 'i2' ? 'inline' : 'none';
+}
+const q = new URLSearchParams(location.search);
+const change = q.get('change') === '1'; // 確認画面の「支払・受取方法を変更する」から来たとき（席は押さえたまま）
+const st0 = EP.state();
+const seat = EP.seatOf((st0.cart || {}).cd);
+document.getElementById('sel').textContent = seat ? `${seat.name}・${st0.cart.count}枚` : '';
+if (change) {
+  document.getElementById('nextA').textContent = '変更する';
+  // 変更の画面では、今の選択が入っている
+  if (st0.pay) { const r = document.getElementById(st0.pay.recId || 'i12'); if (r) r.checked = true; document.getElementById(st0.pay.payId).checked = true; recChanged(); }
+}
+const name = (id) => { const lb = document.querySelector(`label[for="${id}"]`); return lb ? (lb.innerText || lb.textContent).replace(/\s+/g, '').split(/[\[【]/)[0] : ''; };
+let busy = false;
+function getToken(verb) {
+  if (busy) return false;
+  const rec = document.querySelector('input[name=vuketoriHohoSentaku]:checked');
+  const pay = document.querySelector('input[name=vsiharaiHohoSentaku]:checked');
+  if (!rec || !pay) { document.getElementById('m-text').textContent = '受取方法・支払方法を選択してください。'; return false; }
+  const st = EP.state();
+  st.pay = { recName: name(rec.id), payName: name(pay.id), payId: pay.id, recId: rec.id };
+  EP.save(st);
+  if (change) { busy = true; EP.mark('支払・受取を変更'); EP.go('confirm.html'); return false; }
+  // 発売前に来た（先にログインした）ときは、ここで「次へ」を押しても受け付けない
+  if (!EP.launched()) { document.getElementById('m-text').textContent = '受付期間外のため、お申込みいただけません。「前へ戻る」で申込み画面に戻ってください。'; return false; }
+  busy = true;
+  EP.mark('支払・受取の「次へ」');
+  EP.go('processing.html');
+  return false;
+}
+function clearToken(verb) {
+  if (busy) return false;
+  busy = true;
+  if (change) { EP.go('confirm.html'); return false; }
+  // 前へ戻る：ログイン済みの申込み画面へ（支払・受取はまだ決まっていない）
+  const st = EP.state(); st.payReady = false; EP.save(st);
+  EP.mark('支払・受取の「前へ戻る」');
+  EP.go('order.html');
+  return false;
+}
+</script>
+</body>
+</html>
