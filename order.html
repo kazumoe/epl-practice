@@ -53,8 +53,10 @@ const q = new URLSearchParams(location.search);
 if (q.get('from') === 'detail') { s.loggedIn = false; s.payReady = false; s.cart = {}; s.cntShown = false; s.uk = q.get('uk') || 'main'; EP.mark('申込み画面'); }
 const fes = EP.isFes();
 const SEATS = EP.seats(s.uk);
+// 注釈付きの受付（②の新しい受付・③の別ページの受付）
+const noteUk = s.uk === 'new' || s.uk === 'other';
 document.getElementById('ttl').textContent = fes ? 'サンプルフェス 2099 -Special Night-（練習）' : 'サンプルバンド LIVE TOUR（練習）';
-document.getElementById('ukName').textContent = fes && s.uk === 'new' ? '◆注釈付き一般指定席（先着受付）' : '★一般発売（先着受付）';
+document.getElementById('ukName').textContent = fes && noteUk ? '◆注釈付き一般指定席（先着受付）' : '★一般発売（先着受付）';
 document.getElementById('limit').textContent = `１回のお申込みで${c.maxCount}枚まで指定できます。` + (fes ? '申込回数制限 1回。' : '');
 const DATE_TXT = fes ? ['2099/12/20(日)', '17：30開演', '17:30開演'] : ['2099/12/01(火)', '19：00開演', '19:00開演'];
 document.getElementById('dateOpt').innerHTML = `${DATE_TXT[0]}&nbsp;${DATE_TXT[2]}`;
@@ -63,7 +65,7 @@ if (SEATS.length === 1) { s.cart.cd = SEATS[0].cd; s.cntShown = true; }
 const msg = q.get('msg') || '';
 document.getElementById('m-text').textContent = msg;
 // 席が足される形の受付は、受付開始日時も前のまま（本物の Spotify と同じ）
-document.getElementById('st').textContent = fes && s.uk !== 'new' ? '2099/11/10(火) 10:00' : c.startAt ? EP.fmtStart(c.startAt) : '';
+document.getElementById('st').textContent = fes && !noteUk ? '2099/11/10(火) 10:00' : c.startAt ? EP.fmtStart(c.startAt) : '';
 document.getElementById('who').textContent = s.loggedIn ? '練習 太郎 様 ログイン中' : '';
 // 在庫表（○△×）
 const grid = document.getElementById('grid');

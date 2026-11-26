@@ -14,6 +14,7 @@
 <main>
   <h1>練習の設定（e+型）</h1>
   <p class="note">このサイトは練習用の架空のサイトです。画面の流れ（公演ページ → 申込み → ログイン → 支払・受取 → 受付処理 → 確認）は e+ のスマホの画面にそろえてあります。<br>ログイン画面では<b>本物のIDやパスワードを入れないでください</b>（何を入れても進めます。入力はどこにも送信・保存しません）。</p>
+  <a class="Button" href="official.html">公式サイトから始める練習（①足される型・②新しい受付型・③別ページ型。見張り sos26-chushaku と一緒に）▶</a>
 
   <h2>かんたん設定</h2>
   <button type="button" class="Button preset" data-preset="smooth">すんなり型：じゃまなし（タップの速さだけを測る）</button>
@@ -24,6 +25,7 @@
   <h2>瞬殺の練習（注釈付きを追加で売る公演の想定）</h2>
   <button type="button" class="Button preset" data-preset="flashAdd">瞬殺・席が足される型：完売の受付に「注釈付き一般指定席」が足される。公演ページは「予定枚数終了」のまま、発売前の申込み画面は全部×（先にログインできない）。発売から15秒で売り切れ→60秒で2枚戻る。2枚まで・スマチケだけ</button>
   <button type="button" class="Button preset" data-preset="flashNew">瞬殺・新しい受付型：公演ページに「先着◆注釈付き一般指定席」の受付が「受付前」で出て、発売前でも「次へ」が押せる（先にログインの練習）。発売から15秒で売り切れ→60秒で2枚戻る</button>
+  <button type="button" class="Button preset" data-preset="flashOther">瞬殺・別ページ型（③）：もとの公演ページ・受付には何も出ず、公式サイトのリンクの先の別の公演ページ（detail.html?p=other）だけで売る。公式サイト（official.html）から始めるのがおすすめ</button>
   <button type="button" class="Button preset" data-preset="store">店頭発券だけ型：受取にスマチケがない（ファミリーマート・セブン-イレブン店頭発券）。受取を選ぶと支払の名前が店の名前に変わる</button>
   <p class="filler" id="presetMsg"></p>
 
@@ -35,6 +37,7 @@
   <label class="choice"><input type="radio" name="show" value="fes"> サンプルフェス（アリーナVIP・一般指定席は完売。注釈付き一般指定席を追加で売る。興行コード 999991）</label>
   <label class="choice"><input type="radio" name="form" value="add"> フェスの受付の出方：完売の受付に席種が足される（公演ページは予定枚数終了のまま）</label>
   <label class="choice"><input type="radio" name="form" value="new"> フェスの受付の出方：注釈付きの新しい受付ができる</label>
+  <label class="choice"><input type="radio" name="form" value="other"> フェスの受付の出方：別の公演ページで売る（公式サイトのリンクからだけ行ける）</label>
   <label class="choice"><input type="radio" name="seats" value="two"> 席種2つ（アリーナ立見・スタンド指定席）</label>
   <label class="choice"><input type="radio" name="seats" value="one"> 席種1つ（ALL STANDING。最初から選ばれている）</label>
   <label class="choice"><input type="radio" name="layout" value="sp"> スマホの作り：席種を選ぶと画面が読み直されて、枚数の欄が出る</label>
@@ -83,6 +86,7 @@
     busy: { name: '混雑型', seats: 'two', layout: 'sp', stock: 'plenty', preAccess: false, busyRate: 40, loadMin: 1000, loadMax: 3500 },
     flashAdd: { name: '瞬殺・席が足される型', agreeModal: true, show: 'fes', form: 'add', stock: 'flash', soldAfterSec: 15, restockSec: 60, maxCount: 2, receive: 'smart', preAccess: false, delaySec: 60, loadMin: 500, loadMax: 2500 },
     flashNew: { name: '瞬殺・新しい受付型', agreeModal: true, show: 'fes', form: 'new', stock: 'flash', soldAfterSec: 15, restockSec: 60, maxCount: 2, receive: 'smart', preAccess: true, delaySec: 120, loadMin: 500, loadMax: 2500 },
+    flashOther: { name: '瞬殺・別ページ型（③）', agreeModal: true, show: 'fes', form: 'other', stock: 'flash', soldAfterSec: 15, restockSec: 60, maxCount: 2, receive: 'smart', preAccess: false, delaySec: 60, loadMin: 500, loadMax: 2500 },
     store: { name: '店頭発券だけ型', stock: 'plenty', receive: 'store', maxCount: 4 },
   };
   document.querySelectorAll('.preset').forEach((btn) => btn.addEventListener('click', () => {

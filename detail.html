@@ -28,11 +28,14 @@ EP.fixKg();
   const c = EP.cfg();
   const on = EP.launched();
   const fes = EP.isFes();
+  // ③別ページ型の「別の公演ページ」（公式サイトのリンクからだけ来る。detail.html?p=other）
+  const otherPage = fes && c.form === 'other' && new URLSearchParams(location.search).get('p') === 'other';
   // 混雑のお知らせ（発売後に公演ページを開いたとき、設定の確率で）
   if (on && EP.chance(c.busyRate)) { EP.mark('混雑のお知らせ'); location.replace('busy.html'); return; }
   if (on) EP.flowStart();
-  document.getElementById('ttl').textContent = fes ? 'サンプルフェス 2099 -Special Night-（練習）' : 'サンプルバンド LIVE TOUR（練習）';
-  document.title = (fes ? '練習公演「サンプルフェス」' : '練習公演「サンプルバンド」') + 'のチケット情報｜れんしゅうチケット';
+  document.getElementById('ttl').textContent = otherPage ? 'サンプルフェス 2099 -Special Night- 注釈付き一般指定席（練習・別ページ）'
+    : fes ? 'サンプルフェス 2099 -Special Night-（練習）' : 'サンプルバンド LIVE TOUR（練習）';
+  document.title = (otherPage ? '練習公演「サンプルフェス」注釈付き（別ページ）' : fes ? '練習公演「サンプルフェス」' : '練習公演「サンプルバンド」') + 'のチケット情報｜れんしゅうチケット';
   document.getElementById('notes').textContent = fes
     ? `【注意事項】受取は電子チケット「スマチケ」${c.receive === 'smart' ? 'のみ' : 'ほか'}。1回のお申込みで${c.maxCount}枚まで・申込回数は1回まで。注釈付き一般指定席は、ステージ・出演者・映像の一部が見えない、見えにくいお席です。`
     : `【注意事項】1回のお申込みで${c.maxCount}枚まで。ここは本番と同じように、受付の欄が下の方にあるのでスクロールの練習用に長めにしています。`;
@@ -50,12 +53,15 @@ EP.fixKg();
   if (!fes) {
     html = sec('先着★一般発売', `${startTxt}～2099/11/30(月)23:59`, on ? '受付中' : '受付前', '', canGo ? 'goBtn' : '')
       + sec('抽選オフィシャル先行', '2099/10/1(木)12:00～2099/10/10(土)23:59', '受付終了', ' -end', 'endBtn', true);
+  } else if (otherPage) {
+    // ③別ページ型：注釈付きの受付は、この別の公演ページにだけある
+    html = sec('先着◆注釈付き一般指定席', `${startTxt}～2099/12/19(土)23:59`, on ? '受付中' : '受付前', '', canGo ? 'goOther' : '');
   } else if (c.form === 'new') {
     // 注釈付きの新しい受付ができる形：前の受付は「予定枚数終了」のまま（「次へ」は押せるが中は全部×）
     html = sec('先着◆注釈付き一般指定席', `${startTxt}～2099/12/19(土)23:59`, on ? '受付中' : '受付前', '', canGo ? 'goNew' : '')
       + sec('先着★一般発売', '2099/11/10(火)10:00～2099/12/19(土)23:59', '予定枚数終了', '', 'goOld');
   } else {
-    // 完売の受付に席種が足される形：公演ページの表示は「予定枚数終了」のまま、受付期間も前のまま（発売の時刻はどこにも出ない）
+    // 完売の受付に席種が足される形（①）・別ページ型（③）のもとの公演ページ：表示は「予定枚数終了」のまま、受付期間も前のまま（発売の時刻はどこにも出ない）
     html = sec('先着★一般発売', '2099/11/10(火)10:00～2099/12/19(土)23:59', '予定枚数終了', '', 'goOld');
   }
   const art = document.createElement('article');
@@ -88,7 +94,7 @@ EP.fixKg();
     document.getElementById('epModalClose').addEventListener('click', (e) => { e.preventDefault(); m.remove(); });
   };
   const bind = (id, uk) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => { EP.mark('公演ページの「次へ」'); if (c.agreeModal) setTimeout(() => openModal(uk), EP.rand(200, 600)); else EP.go(`order.html?from=detail&uk=${uk}`); }); };
-  bind('goBtn', 'main'); bind('goNew', 'new'); bind('goOld', 'old');
+  bind('goBtn', 'main'); bind('goNew', 'new'); bind('goOld', 'old'); bind('goOther', 'other');
 })();
 </script>
 </body>

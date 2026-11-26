@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- sos26-chushaku（公式サイト監視）の練習モードの目印 -->
+<meta name="sos-practice" content="1">
+<title>練習用 公式サイト（サンプルフェス・架空）｜れんしゅうチケット</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+<style>
+  .of-hero { background: #2a5e4f; color: #fff; padding: 16px; border-radius: 10px; margin: 10px 0; }
+  .of-hero h1 { font-size: 20px; margin: 0 0 4px; }
+  .ticket-contents-item { background: #f2fbf3; border-radius: 10px; padding: 14px; margin: 14px 0; }
+  .ticket-item-title { background: #ccefd0; color: #1f5a47; font-weight: 700; text-align: center; padding: 10px; margin: 0 0 10px; }
+  .ticket-item-info { text-align: center; margin-bottom: 12px; }
+  .ticket-item-info .kikan, .ticket-item-info .price { color: #e0552b; font-weight: 700; }
+  .cta-button { display: block; text-align: center; padding: 16px; border-radius: 40px; background: #1f5a47; color: #fff; font-weight: 700; font-size: 20px; text-decoration: none; }
+  .cta-button p { margin: 0; }
+  .cta-button.disabled { background: #8c99b3; pointer-events: none; }
+  .of-ctl { border: 2px dashed #bbb; border-radius: 10px; padding: 12px; margin: 18px 0; font-size: 14px; }
+  .of-ctl input[type=number] { width: 4.5em; }
+  .of-ctl button { display: block; width: 100%; margin: 8px 0; padding: 12px; font-size: 15px; border-radius: 8px; border: 0; background: #2d6cdf; color: #fff; text-align: left; }
+  .of-ctl label { display: block; margin: 4px 0; }
+  .of-note { font-size: 13px; color: #555; }
+</style>
+</head>
+<body>
+<div class="ph">れんしゅうチケット<small>公式サイトの練習（架空）</small></div>
+<main>
+  <div class="of-hero"><h1>サンプルフェス 2099（練習）公式サイト</h1>架空のイベントの公式サイトです。どこにも通信しません。</div>
+  <p class="of-note">本番の公式サイトと同じく、注釈付き一般指定席のボタンは、発売の時刻を過ぎても<b>運営がサイトを更新するまで</b>「ただいま準備中です」のままです。この練習では、発売から <b id="lagTxt">?</b> 秒後にリンクが入ります（再読み込みすると変わります）。リンク先は ①②型は公演ページ、③型は別の公演ページです。</p>
+  <div id="app"></div>
+  <div class="of-ctl">
+    <b>この画面から練習を始める</b><br>
+    発売まで <input id="delay" type="number" min="5" value="60"> 秒／公式サイトの更新の遅れ <input id="lag" type="number" min="-1" value="5"> 秒（-1 で 0〜20秒のどれか）
+    <div style="margin-top:8px"><b>始めたら開く画面</b>
+      <label><input type="radio" name="wait" value="order" checked> e+型の申込み画面（①）で待つ ＝ 本番の作戦（12:00に自分で再読み込み → 席がなければ見張りが②の公演ページへ → だめなら公式のリンク）</label>
+      <label><input type="radio" name="wait" value="official"> この公式サイトで待つ（公式サイトのリロード連打の練習）</label>
+    </div>
+    <button type="button" data-preset="flashAdd">① 瞬殺・席が足される型（申込み画面に注釈付きが足される）</button>
+    <button type="button" data-preset="flashNew">② 瞬殺・新しい受付型（公演ページに注釈付きの受付ができる）</button>
+    <button type="button" data-preset="flashOther">③ 瞬殺・別ページ型（①②どちらでもなく、公式のリンクの先の別ページで売る）</button>
+    <button type="button" data-preset="random">？ ①②③のどれかを無作為に（本番のつもりで）</button>
+    <button type="button" data-preset="keep">今の練習の設定のまま始める</button>
+    <span class="of-note">発売までのあいだに、e+型の申込み画面（①）で案内板と見張り（sos26-chushaku）の帯を確かめてください。どの型だったかは、終わってから「練習の設定へ」で確かめられます。</span>
+    <p><a href="index.html">練習の設定へ ▶</a></p>
+  </div>
+</main>
+<script>
+(() => {
+  const c = EP.cfg();
+  // sos26-chushaku に練習の発売時刻を教える（本番のスクリプトに書いてある 11/27 12:00 の代わり）
+  if (c.startAt) {
+    const m = document.createElement('meta');
+    m.name = 'sos-practice-start'; m.content = EP.isoLocal(c.startAt);
+    document.head.appendChild(m);
+  }
+  const lag = Number(EP.get('officialLag', 5));
+  document.getElementById('lagTxt').textContent = c.startAt ? String(lag) : '?';
+  // 本番の公式サイト（Next.js）と同じく、ボタンは読み込みの少しあとに描かれる
+  const render = () => {
+    const link = EP.officialLink();
+    const btn = link
+      ? `<a class="cta-button xlarge hover" href="${link}" target="_blank" rel="noopener noreferrer"><p>申込む</p><span class="arrow"></span></a>`
+      : '<a class="cta-button xlarge hover disabled"><p>ただいま準備中です</p><span class="arrow"></span></a>';
+    document.getElementById('app').innerHTML = `
+      <div class="ticket-contents-item" id="restricted">
+        <p class="ticket-item-title">注釈付き一般指定席（先着）</p>
+        <div class="ticket-item-content">
+          <div class="ticket-item-info"><span class="kikan">販売期間</span><br>${c.startAt ? EP.fmtStart(c.startAt) : '（未設定）'}〜<br><span class="price">9,900円（税込）</span></div>
+          ${btn}
+        </div>
+      </div>`;
+  };
+  setTimeout(render, EP.rand(150, 500));
+
+  // 練習の設定の index.html と同じ値（瞬殺の型）
+  const BASE = { agreeModal: false, show: 'band', form: 'add', seats: 'two', layout: 'sp', stock: 'plenty', preAccess: false, busyRate: 0, loadMin: 300, loadMax: 1800, maxCount: 4, receive: 'smart', restockSec: 60, soldAfterSec: 15 };
+  const FLASH = { agreeModal: true, show: 'fes', stock: 'flash', soldAfterSec: 15, restockSec: 60, maxCount: 2, receive: 'smart', loadMin: 500, loadMax: 2500 };
+  const PRESETS = {
+    flashAdd: Object.assign({}, FLASH, { form: 'add', preAccess: false }),
+    flashNew: Object.assign({}, FLASH, { form: 'new', preAccess: true }),
+    flashOther: Object.assign({}, FLASH, { form: 'other', preAccess: false }),
+  };
+  document.querySelectorAll('.of-ctl button[data-preset]').forEach((b) => b.addEventListener('click', () => {
+    let p = b.dataset.preset;
+    if (p === 'random') p = ['flashAdd', 'flashNew', 'flashOther'][Math.floor(Math.random() * 3)];
+    const cur = EP.cfg();
+    const cfg = p === 'keep' ? cur : Object.assign({}, cur, BASE, PRESETS[p]);
+    const delay = Math.max(5, Number(document.getElementById('delay').value) || 60);
+    let lg = Number(document.getElementById('lag').value);
+    if (!(lg >= 0)) lg = Math.round(Math.random() * 20);
+    cfg.delaySec = delay;
+    cfg.startAt = Date.now() + delay * 1000;
+    EP.set('cfg', cfg);
+    EP.set('officialLag', lg);
+    EP.reset();
+    EP.initStock();
+    const wait = (document.querySelector('input[name=wait]:checked') || {}).value;
+    location.replace(wait === 'official' ? 'official.html' : 'order.html?from=detail&uk=old');
+  }));
+})();
+</script>
+</body>
+</html>

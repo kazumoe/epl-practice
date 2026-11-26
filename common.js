@@ -10,7 +10,7 @@ window.EP = (() => {
   const DEFAULT = {
     delaySec: 30,          // 開始ボタンから発売までの秒数
     show: 'band',          // 'band'＝サンプルバンド（ふつうの公演）／'fes'＝サンプルフェス（アリーナVIP・一般は完売、注釈付き一般指定席を追加で売る）
-    form: 'normal',        // fes の受付の出方：'add'＝完売の受付に席種が足される（公演ページは「予定枚数終了」のまま）／'new'＝注釈付きの新しい受付ができる
+    form: 'normal',        // fes の受付の出方：'add'＝①完売の受付に席種が足される（公演ページは「予定枚数終了」のまま）／'new'＝②注釈付きの新しい受付ができる／'other'＝③別の公演ページで売る（公式サイトのリンクからだけ行ける）
     layout: 'sp',          // 'sp'＝席種を選ぶと画面が読み直されて枚数の欄が出る（スマホ）／'pc'＝最初から枚数の欄がある
     seats: 'two',          // band のとき：'two'＝アリーナ立見・スタンド指定席／'one'＝ALL STANDING だけ（最初から選ばれている）
     stock: 'plenty',       // 'plenty'＝たっぷり／'only1'＝各席1枚だけ（2枚は取れず1枚なら取れる）／'soldout'＝完売→戻る／'failFirst'＝最初の1回だけ取れない／'flash'＝瞬殺（発売から数秒で売り切れ→戻る）
@@ -42,10 +42,11 @@ window.EP = (() => {
     fesNote: [{ cd: '0303/999/01', name: '注釈付き一般指定席', price: '9,900' }],
   };
   // 受付（uk）ごとの席種。fes の 'add' は発売後に注釈付きが足される。'new' は注釈付きの受付（uk='new'）だけ注釈付き
+  // 'other'（③）は別の公演ページ（detail.html?p=other）の受付（uk='other'）だけ注釈付き。もとの公演ページ・受付には足されない
   const seats = (uk) => {
     const c = cfg();
     if (c.show !== 'fes') return SEATS[c.seats] || SEATS.two;
-    if (c.form === 'new') return uk === 'new' ? SEATS.fesNote : SEATS.fesOld;
+    if (c.form === 'new' || c.form === 'other') return uk === 'new' || uk === 'other' ? SEATS.fesNote : SEATS.fesOld;
     return launched() ? SEATS.fesOld.concat(SEATS.fesNote) : SEATS.fesOld;
   };
   const allSeats = () => (isFes() ? SEATS.fesOld.concat(SEATS.fesNote) : SEATS[cfg().seats] || SEATS.two);
@@ -112,6 +113,15 @@ window.EP = (() => {
 
   const reset = () => { ['st', 'marks', 'flowStart', 'stock', 'restocked', 'flashed'].forEach(del); };
 
+  // 練習の公式サイト（official.html）の「注釈付き一般指定席」のリンク。発売から officialLag 秒たつと入る（本番の公式サイトの更新の遅れ）
+  // ①足される型・②新しい受付型は公演ページ（detail.html）、③別ページ型は別の公演ページ（detail.html?p=other）。まだ入っていなければ null
+  // ※ sos26-chushaku（e+で待つ見張り）は、この計算を localStorage から同じように行う（eppractice:cfg・eppractice:officialLag）
+  const officialLink = () => {
+    const c = cfg();
+    if (!c.startAt || Date.now() < c.startAt + Number(get('officialLag', 5)) * 1000) return null;
+    return c.form === 'other' ? 'detail.html?p=other' : 'detail.html';
+  };
+
   // 練習の受付開始を案内板に教える（本物で EVENTS の start に書くのと同じ役目。公演ページに出ない形の練習用）
   (() => {
     const c = cfg();
@@ -145,5 +155,5 @@ window.EP = (() => {
   window.addEventListener('pagehide', wipe);
   window.addEventListener('pageshow', (e) => { if (e.persisted) wipe(); });
 
-  return { get, set, del, KG, cfg, launched, isFes, seats, allSeats, seatOf, state, save, initStock, stockOf, takeStock, giveStock, mark3, mark, flowStart, chance, rand, go, fmtStart, isoLocal, reset, pad, fixKg, guardReload };
+  return { get, set, del, KG, cfg, launched, isFes, seats, allSeats, seatOf, state, save, initStock, stockOf, takeStock, giveStock, mark3, mark, flowStart, chance, rand, go, fmtStart, isoLocal, reset, pad, fixKg, guardReload, officialLink };
 })();
